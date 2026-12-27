@@ -1,0 +1,113 @@
+{
+  "id": "sign-in-with-google-web",
+  "slug": "sign-in-with-google-web",
+  "name": "Sign in with Google (Web)",
+  "tagline": {
+    "en": "Implement Google Identity Services (GIS) sign-in with proper OAuth & server verification.",
+    "vi": "Triển khai đăng nhập Google Identity Services (GIS) chuẩn OAuth & xác thực server."
+  },
+  "summary": {
+    "en": "Guides adding the Sign in with Google button and One Tap on the web using the current Google Identity Services library. Focuses on the most critical security rule: always verify the ID token signature (aud, iss, exp) on the backend instead of trusting client-decoded payloads.",
+    "vi": "Hướng dẫn tích hợp nút Sign in with Google và One Tap trên ứng dụng web bằng thư viện Google Identity Services hiện hành. Tập trung vào điểm bảo mật quan trọng nhất: luôn xác minh chữ ký ID token (aud, iss, exp) ở backend thay vì tin dữ liệu decode trên trình duyệt."
+  },
+  "category": "security",
+  "roles": ["Frontend Engineer", "Security Engineer", "Fullstack Developer"],
+  "source": {
+    "repo": "google/skills",
+    "skillPath": "skills/sign-in-with-google-web/SKILL.md",
+    "githubUrl": "https://github.com/google/skills/blob/main/skills/sign-in-with-google-web/SKILL.md",
+    "installId": "google/skills@sign-in-with-google-web",
+    "author": "Google Identity",
+    "verifiedAt": "2026-12-27",
+    "verifiedBy": "Skill Studio Curator"
+  },
+  "triggers": {
+    "en": [
+      "Add a Sign in with Google (GIS) button to a React / Next.js app",
+      "Write a Node.js backend endpoint to verify a Google ID token",
+      "Fix Authorized JavaScript origins or COOP header errors with One Tap",
+      "Migrate from legacy gapi.auth2 to Google Identity Services"
+    ],
+    "vi": [
+      "Thêm nút Sign in with Google (GIS) vào ứng dụng React / Next.js",
+      "Viết API endpoint verify Google ID token ở backend Node.js",
+      "Sửa lỗi Authorized JavaScript origins hoặc COOP header khi bật One Tap",
+      "Di chuyển từ thư viện gapi.auth2 cũ sang Google Identity Services"
+    ]
+  },
+  "workflowSteps": [
+    {
+      "title": {
+        "en": "Read current login flow & OAuth config",
+        "vi": "Đọc luồng đăng nhập & cấu hình OAuth hiện tại"
+      },
+      "description": {
+        "en": "Check the loaded SDK, credential callback, CSP/COOP headers, and server session creation logic.",
+        "vi": "Kiểm tra SDK đang nạp, callback xử lý credential, CSP/COOP header và logic tạo session phía server."
+      },
+      "kind": "read"
+    },
+    {
+      "title": {
+        "en": "Audit token verification & CSRF risks",
+        "vi": "Rà soát lỗ hổng xác thực token & CSRF"
+      },
+      "description": {
+        "en": "Flag unsigned JWT decoding, missing aud/email_verified checks, or insecure non-HttpOnly cookies.",
+        "vi": "Phát hiện tình trạng decode JWT không kiểm tra chữ ký, bỏ qua kiểm tra aud/email_verified hoặc thiếu cookie HttpOnly."
+      },
+      "kind": "analyze"
+    },
+    {
+      "title": {
+        "en": "Output hardened GIS frontend + backend verification",
+        "vi": "Xuất luồng GIS frontend + verify backend chuẩn"
+      },
+      "description": {
+        "en": "Generate modern GIS integration, server-side verification via google-auth-library, and secure session cookies.",
+        "vi": "Sinh code tích hợp GIS mới nhất, xác thực bằng google-auth-library trên server và thiết lập cookie session an toàn."
+      },
+      "kind": "output"
+    }
+  ],
+  "beforeAfter": {
+    "prompt": {
+      "en": "Verify the Google ID token sent from the frontend to POST /api/auth/google.",
+      "vi": "Xác thực Google ID token gửi từ frontend lên route POST /api/auth/google."
+    },
+    "before": "export async function POST(req: Request) {\n  const { credential } = await req.json();\n  const payload = JSON.parse(atob(credential.split('.')[1]));\n  return createSession(payload.email);\n}",
+    "after": "import { OAuth2Client } from 'google-auth-library';\nconst client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);\n\nexport async function POST(req: Request) {\n  const { credential } = await req.json();\n  const ticket = await client.verifyIdToken({\n    idToken: credential,\n    audience: process.env.GOOGLE_CLIENT_ID,\n  });\n  const payload = ticket.getPayload();\n  if (!payload?.sub || !payload.email_verified) {\n    return Response.json({ error: 'Invalid Google token' }, { status: 401 });\n  }\n  return createSecureSessionCookie(payload.sub, payload.email);\n}",
+    "keyDifference": {
+      "en": "Cryptographically verifies signature, audience (client ID), and email_verified using OAuth2Client on the backend instead of trusting raw Base64 decoding.",
+      "vi": "Xác minh chữ ký mật mã, audience (client ID) và email_verified bằng OAuth2Client ở backend thay vì tự parse Base64 vốn rất dễ bị giả mạo tài khoản."
+    }
+  },
+  "audit": {
+    "riskLevel": "caution",
+    "riskLabel": {
+      "en": "Auth & Credentials",
+      "vi": "Auth & Credentials"
+    },
+    "permissions": {
+      "en": [
+        "Read authentication flow source files",
+        "Requires GOOGLE_CLIENT_ID from Google Cloud Console"
+      ],
+      "vi": [
+        "Đọc mã nguồn luồng đăng nhập",
+        "Yêu cầu GOOGLE_CLIENT_ID từ Google Cloud Console"
+      ]
+    },
+    "requiresCli": [],
+    "notes": {
+      "en": "Directly touches user authentication. Thoroughly verify allowed origins, HttpOnly/Secure/SameSite cookies, and never store the Client Secret in frontend code.",
+      "vi": "Liên quan trực tiếp đến luồng xác thực người dùng. Đảm bảo kiểm thử kỹ origin được phép, cookie HttpOnly/Secure/SameSite và không bao giờ lưu Client Secret ở frontend."
+    }
+  },
+  "metrics": {
+    "metadataTokens": 78,
+    "fullTokens": 2300
+  },
+  "conflictsWith": [],
+  "supportedAgents": ["antigravity", "claude-code", "cursor", "codex", "gemini-cli"]
+}

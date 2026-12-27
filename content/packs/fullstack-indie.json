@@ -1,0 +1,24 @@
+{
+  "id": "fullstack-indie",
+  "slug": "fullstack-indie",
+  "role": {
+    "en": "Fullstack Indie",
+    "vi": "Fullstack Indie"
+  },
+  "title": {
+    "en": "Fullstack Indie Hacker Pack",
+    "vi": "Fullstack Indie Hacker Pack"
+  },
+  "description": {
+    "en": "A practical combo for solo developers: Next.js UI optimization, RLS-ready Supabase Postgres, Cloudflare Workers edge APIs, and ecosystem skill discovery.",
+    "vi": "Combo thực chiến cho solo developer: tối ưu UI Next.js, database Supabase Postgres chuẩn RLS, edge API Cloudflare Workers và công cụ tìm thêm skill khi mở rộng."
+  },
+  "accentColor": "emerald",
+  "skillIds": [
+    "vercel-react-best-practices",
+    "supabase-postgres-best-practices",
+    "workers-best-practices",
+    "find-skills"
+  ],
+  "recommendedScope": "project"
+}

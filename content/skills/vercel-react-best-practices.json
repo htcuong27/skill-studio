@@ -1,0 +1,113 @@
+{
+  "id": "vercel-react-best-practices",
+  "slug": "vercel-react-best-practices",
+  "name": "Vercel React Best Practices",
+  "tagline": {
+    "en": "Optimize React & Next.js performance using Vercel engineering standards.",
+    "vi": "Tối ưu hiệu năng React & Next.js theo chuẩn kỹ sư Vercel."
+  },
+  "summary": {
+    "en": "Battle-tested performance rules for React and Next.js covering waterfall elimination, bundle size reduction, Server Component optimization, and avoiding unnecessary re-renders. Helps AI write fast code from the start instead of fixing bottlenecks after launch.",
+    "vi": "Bộ quy tắc tối ưu hiệu năng thực chiến cho React và Next.js, bao gồm loại bỏ request waterfall, giảm kích thước bundle, tối ưu Server Components và tránh re-render không cần thiết. Giúp AI review và viết code đạt hiệu năng cao ngay từ đầu thay vì phải tối ưu ngược sau khi lên production."
+  },
+  "category": "frontend",
+  "roles": ["Frontend Engineer", "Fullstack Developer", "Next.js Architect"],
+  "source": {
+    "repo": "vercel-labs/agent-skills",
+    "skillPath": "skills/react-best-practices/SKILL.md",
+    "githubUrl": "https://github.com/vercel-labs/agent-skills/blob/main/skills/react-best-practices/SKILL.md",
+    "installId": "vercel-labs/agent-skills@vercel-react-best-practices",
+    "author": "Vercel Engineering",
+    "verifiedAt": "2026-12-27",
+    "verifiedBy": "Skill Studio Curator"
+  },
+  "triggers": {
+    "en": [
+      "Review the performance of this Next.js component",
+      "Why is this dashboard page fetching data so slowly?",
+      "Optimize bundle size and eliminate waterfalls in page.tsx",
+      "Find what is causing unnecessary re-renders in React 19"
+    ],
+    "vi": [
+      "Review hiệu năng component Next.js này giúp mình",
+      "Sao trang dashboard này fetch dữ liệu bị chậm vậy?",
+      "Tối ưu bundle size và loại bỏ waterfall trong page.tsx",
+      "Kiểm tra chỗ nào đang gây re-render dư thừa trong React 19"
+    ]
+  },
+  "workflowSteps": [
+    {
+      "title": {
+        "en": "Read source & Server/Client boundaries",
+        "vi": "Đọc mã nguồn & ranh giới Server/Client"
+      },
+      "description": {
+        "en": "Scan App Router structure, 'use client' directives, and import paths to map optimization scope.",
+        "vi": "Quét cấu trúc route App Router, các directive 'use client' và đường dẫn import để xác định phạm vi tối ưu."
+      },
+      "kind": "read"
+    },
+    {
+      "title": {
+        "en": "Detect waterfalls & bundle bloat",
+        "vi": "Phát hiện waterfall & bloat bundle"
+      },
+      "description": {
+        "en": "Flag sequential await chains, heavy barrel imports, and over-fetched props crossing into client components.",
+        "vi": "Đối chiếu các chuỗi await tuần tự, barrel import nặng, và dữ liệu fetch thừa giữa server với client."
+      },
+      "kind": "analyze"
+    },
+    {
+      "title": {
+        "en": "Recommend prioritized refactors",
+        "vi": "Đề xuất tái cấu trúc theo mức độ ưu tiên"
+      },
+      "description": {
+        "en": "Parallelize independent fetches with Promise.all, dynamically import heavy widgets, and trim serialized Client Component props.",
+        "vi": "Chuyển fetch độc lập sang Promise.all, dùng dynamic import cho widget nặng, và thu gọn props truyền xuống Client Component."
+      },
+      "kind": "output"
+    }
+  ],
+  "beforeAfter": {
+    "prompt": {
+      "en": "Fetch user profile, projects, and stats for a Next.js Dashboard page.",
+      "vi": "Lấy thông tin user, danh sách dự án và thống kê cho trang Dashboard Next.js."
+    },
+    "before": "export default async function DashboardPage() {\n  const user = await getUser();\n  const projects = await getProjects(user.id);\n  const stats = await getGlobalStats();\n  const notifications = await getNotifications(user.id);\n  return <Dashboard user={user} projects={projects} stats={stats} notifications={notifications} />;\n}",
+    "after": "export default async function DashboardPage() {\n  const [user, stats] = await Promise.all([getUser(), getGlobalStats()]);\n  const [projects, notifications] = await Promise.all([\n    getProjects(user.id),\n    getNotifications(user.id),\n  ]);\n  return (\n    <Dashboard\n      userName={user.name}\n      projects={projects}\n      stats={stats}\n      unreadCount={notifications.length}\n    />\n  );\n}",
+    "keyDifference": {
+      "en": "Eliminates request waterfalls using dependency-aware Promise.all calls and serializes only the exact fields needed by the Client Component.",
+      "vi": "Triệt tiêu request waterfall bằng Promise.all theo đồ thị phụ thuộc và chỉ serialize đúng dữ liệu cần thiết sang Client Component."
+    }
+  },
+  "audit": {
+    "riskLevel": "safe",
+    "riskLabel": {
+      "en": "Read-only Knowledge",
+      "vi": "Read-only Knowledge"
+    },
+    "permissions": {
+      "en": [
+        "Read workspace source files",
+        "Suggest React/Next.js code edits"
+      ],
+      "vi": [
+        "Đọc file mã nguồn trong workspace",
+        "Gợi ý chỉnh sửa code React/Next.js"
+      ]
+    },
+    "requiresCli": [],
+    "notes": {
+      "en": "Contains only performance rules and code examples. Runs no shell commands and requires no API keys or external network access.",
+      "vi": "Chỉ chứa quy tắc tối ưu hiệu năng và ví dụ code mẫu. Không chạy lệnh shell, không yêu cầu API key hay kết nối mạng ngoài."
+    }
+  },
+  "metrics": {
+    "metadataTokens": 72,
+    "fullTokens": 3200
+  },
+  "conflictsWith": [],
+  "supportedAgents": ["antigravity", "claude-code", "cursor", "codex", "gemini-cli"]
+}

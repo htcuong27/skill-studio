@@ -1,0 +1,124 @@
+{
+  "id": "gcloud",
+  "slug": "gcloud",
+  "name": "Google Cloud CLI (gcloud)",
+  "tagline": {
+    "en": "Run gcloud safely to manage IAM, networking, storage, and GCP projects.",
+    "vi": "Thực thi lệnh gcloud an toàn để quản trị IAM, mạng, storage và dự án GCP."
+  },
+  "summary": {
+    "en": "Guides accurate Google Cloud CLI usage with active-account verification, explicit --project and --region flags, and read-only checks before mutating infrastructure. Because gcloud can directly alter IAM policies and live resources, this skill carries an elevated review rating.",
+    "vi": "Hướng dẫn dùng Google Cloud CLI chính xác với cơ chế xác thực active account, chỉ định rõ --project và --region, ưu tiên kiểm tra chỉ đọc trước khi chạy lệnh thay đổi hạ tầng. Vì gcloud có thể tác động trực tiếp đến quyền IAM và tài nguyên thật, skill này yêu cầu mức rà soát bảo mật cao."
+  },
+  "category": "cloud",
+  "roles": ["DevOps Engineer", "Cloud Engineer", "SRE"],
+  "source": {
+    "repo": "google/skills",
+    "skillPath": "skills/gcloud/SKILL.md",
+    "githubUrl": "https://github.com/google/skills/blob/main/skills/gcloud/SKILL.md",
+    "installId": "google/skills@gcloud",
+    "author": "Google Cloud",
+    "verifiedAt": "2026-12-27",
+    "verifiedBy": "Skill Studio Curator"
+  },
+  "triggers": {
+    "en": [
+      "Check the active GCP project and IAM bindings with gcloud",
+      "Grant least-privilege roles/storage.objectViewer to a service account",
+      "List running Cloud Run services and Cloud SQL instances",
+      "Write a safe gcloud script to prune old Artifact Registry images"
+    ],
+    "vi": [
+      "Kiểm tra project GCP và IAM binding hiện tại bằng gcloud",
+      "Cấp quyền tối thiểu roles/storage.objectViewer cho service account",
+      "Liệt kê Cloud Run services và Cloud SQL instances đang chạy",
+      "Tạo script gcloud dọn dẹp image cũ trên Artifact Registry an toàn"
+    ]
+  },
+  "workflowSteps": [
+    {
+      "title": {
+        "en": "Verify active account & project context",
+        "vi": "Xác minh ngữ cảnh tài khoản & project"
+      },
+      "description": {
+        "en": "Check gcloud config list and active account before performing any operation.",
+        "vi": "Kiểm tra gcloud config list và active account trước khi thực hiện bất kỳ thao tác nào."
+      },
+      "kind": "command"
+    },
+    {
+      "title": {
+        "en": "Assess permission scope & infra impact",
+        "vi": "Kiểm tra phạm vi quyền & tác động hạ tầng"
+      },
+      "description": {
+        "en": "Separate read-only commands (list/describe) from write/delete operations (add-iam-policy-binding, delete) and confirm exact resource URIs.",
+        "vi": "Phân tách lệnh chỉ đọc (list/describe) với lệnh ghi/xóa (add-iam-policy-binding, delete) và xác định đúng resource URI."
+      },
+      "kind": "analyze"
+    },
+    {
+      "title": {
+        "en": "Run with explicit flags (--project, --region)",
+        "vi": "Chạy lệnh có cờ tường minh (--project, --region)"
+      },
+      "description": {
+        "en": "Avoid implicit config defaults; print commands clearly so users can review before applying risky changes.",
+        "vi": "Tránh phụ thuộc config ngầm định; in rõ câu lệnh để người dùng rà soát trước khi áp dụng thay đổi có rủi ro."
+      },
+      "kind": "command"
+    },
+    {
+      "title": {
+        "en": "Summarize state & rollback steps",
+        "vi": "Tóm tắt trạng thái tài nguyên & bước rollback"
+      },
+      "description": {
+        "en": "Record the changes made along with verification or rollback commands if needed.",
+        "vi": "Ghi lại thay đổi vừa thực hiện kèm câu lệnh đối chiếu hoặc hoàn tác nếu cần."
+      },
+      "kind": "output"
+    }
+  ],
+  "beforeAfter": {
+    "prompt": {
+      "en": "Grant Cloud Storage read access to the app-backend service account.",
+      "vi": "Cấp quyền đọc Cloud Storage cho service account app-backend."
+    },
+    "before": "gcloud projects add-iam-policy-binding my-proj \\\n  --member=serviceAccount:app-backend@my-proj.iam.gserviceaccount.com \\\n  --role=roles/editor",
+    "after": "gcloud storage buckets add-iam-policy-binding gs://my-proj-uploads \\\n  --member=serviceAccount:app-backend@my-proj.iam.gserviceaccount.com \\\n  --role=roles/storage.objectViewer \\\n  --project=my-proj",
+    "keyDifference": {
+      "en": "Applies Least Privilege: instead of granting project-wide roles/editor, grants roles/storage.objectViewer only on the target bucket.",
+      "vi": "Áp dụng nguyên tắc Least Privilege: thay vì cấp roles/editor ở cấp toàn project, chỉ cấp roles/storage.objectViewer đúng vào bucket cần đọc."
+    }
+  },
+  "audit": {
+    "riskLevel": "elevated",
+    "riskLabel": {
+      "en": "Privileged CLI",
+      "vi": "Privileged CLI"
+    },
+    "permissions": {
+      "en": [
+        "Execute gcloud commands using the user's IAM credentials",
+        "Can modify cloud configuration, IAM policies, and billing"
+      ],
+      "vi": [
+        "Thực thi lệnh gcloud bằng quyền IAM của người dùng",
+        "Có thể sửa đổi cấu hình cloud, IAM và chi phí dự án"
+      ]
+    },
+    "requiresCli": ["gcloud"],
+    "notes": {
+      "en": "Elevated risk because gcloud can delete resources or change project-wide IAM bindings. Allow auto-run only for read-only list/describe commands and manually approve writes/deletes.",
+      "vi": "Mức rủi ro cao do gcloud có thể xóa tài nguyên hoặc thay đổi quyền IAM toàn project. Chỉ bật chế độ tự chạy cho các lệnh list/describe chỉ đọc và luôn duyệt thủ công lệnh ghi/xóa."
+    }
+  },
+  "metrics": {
+    "metadataTokens": 82,
+    "fullTokens": 3400
+  },
+  "conflictsWith": [],
+  "supportedAgents": ["antigravity", "claude-code", "cursor", "codex", "gemini-cli"]
+}

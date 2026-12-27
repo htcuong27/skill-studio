@@ -1,0 +1,124 @@
+{
+  "id": "gke-basics",
+  "slug": "gke-basics",
+  "name": "GKE Basics",
+  "tagline": {
+    "en": "Provision, configure workloads, and troubleshoot issues on Google Kubernetes Engine.",
+    "vi": "Khởi tạo, cấu hình workload và chẩn đoán sự cố trên Google Kubernetes Engine."
+  },
+  "summary": {
+    "en": "Covers core best practices for GKE Autopilot and Standard: authoring safe Kubernetes manifests, setting resource requests/limits, configuring Workload Identity, and debugging failing pods. Reduces production mistakes compared to copying outdated YAML snippets.",
+    "vi": "Cung cấp nền tảng thực hành chuẩn với GKE Autopilot và Standard: tạo manifest Kubernetes an toàn, thiết lập resource requests/limits, Workload Identity và debug pod lỗi. Giúp giảm sai sót khi vận hành cluster production thay vì copy YAML cũ trên mạng."
+  },
+  "category": "cloud",
+  "roles": ["DevOps Engineer", "SRE", "Platform Engineer"],
+  "source": {
+    "repo": "google/skills",
+    "skillPath": "skills/gke-basics/SKILL.md",
+    "githubUrl": "https://github.com/google/skills/blob/main/skills/gke-basics/SKILL.md",
+    "installId": "google/skills@gke-basics",
+    "author": "Google Cloud",
+    "verifiedAt": "2026-12-27",
+    "verifiedBy": "Skill Studio Curator"
+  },
+  "triggers": {
+    "en": [
+      "Create a production Deployment and Service YAML for GKE Autopilot",
+      "A GKE pod is stuck in CrashLoopBackOff — how do I check logs and events?",
+      "Configure Workload Identity instead of a service account JSON key",
+      "Compare GKE Autopilot vs. Standard for a small engineering team"
+    ],
+    "vi": [
+      "Tạo Deployment và Service YAML chuẩn cho GKE Autopilot",
+      "Pod trên GKE bị CrashLoopBackOff, cách kiểm tra log và sự kiện?",
+      "Cấu hình Workload Identity thay cho service account JSON key",
+      "So sánh nên chọn GKE Autopilot hay Standard cho team nhỏ"
+    ]
+  },
+  "workflowSteps": [
+    {
+      "title": {
+        "en": "Gather cluster & workload context",
+        "vi": "Thu thập ngữ cảnh cluster & workload"
+      },
+      "description": {
+        "en": "Read existing YAML manifests, cluster mode (Autopilot/Standard), and pod status or events.",
+        "vi": "Đọc manifest YAML hiện có, chế độ cluster (Autopilot/Standard) và trạng thái pod hoặc sự kiện."
+      },
+      "kind": "read"
+    },
+    {
+      "title": {
+        "en": "Review resources & pod security",
+        "vi": "Rà soát tài nguyên & bảo mật pod"
+      },
+      "description": {
+        "en": "Check CPU/memory requests, readiness/liveness probes, non-root settings, and Workload Identity bindings.",
+        "vi": "Kiểm tra CPU/memory requests, readiness/liveness probe, quyền non-root và cấu hình Workload Identity."
+      },
+      "kind": "analyze"
+    },
+    {
+      "title": {
+        "en": "Generate kubectl / gcloud diagnostics",
+        "vi": "Sinh lệnh kubectl / gcloud chẩn đoán"
+      },
+      "description": {
+        "en": "Suggest describe, logs --previous, and dry-run commands before applying changes to the cluster.",
+        "vi": "Đề xuất lệnh describe, logs --previous và dry-run trước khi áp dụng thay đổi lên cluster."
+      },
+      "kind": "command"
+    },
+    {
+      "title": {
+        "en": "Output hardened manifest & rollback guide",
+        "vi": "Xuất manifest chuẩn hóa & hướng dẫn rollback"
+      },
+      "description": {
+        "en": "Provide ready-to-use YAML alongside rollout status checks and safe rollback commands.",
+        "vi": "Cung cấp file YAML sẵn sàng dùng kèm lệnh kiểm tra rollout status và rollback an toàn."
+      },
+      "kind": "output"
+    }
+  ],
+  "beforeAfter": {
+    "prompt": {
+      "en": "Write a Kubernetes Deployment YAML for a web service running on GKE Autopilot.",
+      "vi": "Viết Kubernetes Deployment YAML cho service web chạy trên GKE Autopilot."
+    },
+    "before": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web\nspec:\n  replicas: 1\n  template:\n    spec:\n      containers:\n        - name: web\n          image: gcr.io/demo/web:latest",
+    "after": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web\nspec:\n  replicas: 2\n  selector:\n    matchLabels: { app: web }\n  template:\n    metadata:\n      labels: { app: web }\n    spec:\n      serviceAccountName: web-ksa\n      securityContext:\n        runAsNonRoot: true\n      containers:\n        - name: web\n          image: asia-southeast1-docker.pkg.dev/demo/app/web:1.4.2\n          resources:\n            requests: { cpu: \"250m\", memory: \"512Mi\" }\n            limits: { cpu: \"500m\", memory: \"1Gi\" }\n          readinessProbe:\n            httpGet: { path: /healthz, port: 8080 }\n            initialDelaySeconds: 5",
+    "keyDifference": {
+      "en": "Adds a pinned Artifact Registry image tag, non-root securityContext, required Autopilot resource requests/limits, Workload Identity serviceAccountName, and a readinessProbe.",
+      "vi": "Bổ sung tag image cố định từ Artifact Registry, cấu hình non-root, resource requests/limits bắt buộc cho Autopilot, service account Workload Identity và readinessProbe."
+    }
+  },
+  "audit": {
+    "riskLevel": "caution",
+    "riskLabel": {
+      "en": "CLI Commands",
+      "vi": "CLI Commands"
+    },
+    "permissions": {
+      "en": [
+        "Read Kubernetes YAML files",
+        "Suggest kubectl and gcloud cluster inspection commands"
+      ],
+      "vi": [
+        "Đọc file YAML Kubernetes",
+        "Đề xuất lệnh kubectl và gcloud kiểm tra cluster"
+      ]
+    },
+    "requiresCli": ["kubectl", "gcloud"],
+    "notes": {
+      "en": "Double-check namespace and kube-context before running kubectl apply or delete on production clusters.",
+      "vi": "Cần cảnh giác với namespace và kube-context trước khi chạy kubectl apply hoặc delete trên môi trường production."
+    }
+  },
+  "metrics": {
+    "metadataTokens": 76,
+    "fullTokens": 2850
+  },
+  "conflictsWith": [],
+  "supportedAgents": ["antigravity", "claude-code", "cursor", "codex", "gemini-cli"]
+}

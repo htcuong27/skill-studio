@@ -1,0 +1,113 @@
+{
+  "id": "finding-google-skills",
+  "slug": "finding-google-skills",
+  "name": "Finding Google Skills",
+  "tagline": {
+    "en": "Quickly discover official Agent Skills for Google Cloud, AI, and Identity.",
+    "vi": "Khám phá nhanh các Agent Skills chính chủ từ Google Cloud, AI và Identity."
+  },
+  "summary": {
+    "en": "Acts as a lightweight internal index helping AI pick the right official skill from google/skills for Cloud Run, GKE, BigQuery, Gemini, or Google Identity. Ideal for teams standardizing on Google Cloud who want an ultra-lean Context Health footprint.",
+    "vi": "Đóng vai trò bộ chỉ mục nội bộ gọn nhẹ giúp AI chọn đúng skill chính thức trong kho google/skills cho các tác vụ Cloud Run, GKE, BigQuery, Gemini hay Google Identity. Phù hợp với team chuẩn hóa trên hệ sinh thái Google và muốn giữ Context Health siêu nhẹ."
+  },
+  "category": "workflow",
+  "roles": ["Cloud Engineer", "Tech Lead", "AI Engineer"],
+  "source": {
+    "repo": "google/skills",
+    "skillPath": "skills/finding-google-skills/SKILL.md",
+    "githubUrl": "https://github.com/google/skills/blob/main/skills/finding-google-skills/SKILL.md",
+    "installId": "google/skills@finding-google-skills",
+    "author": "Google",
+    "verifiedAt": "2026-12-27",
+    "verifiedBy": "Skill Studio Curator"
+  },
+  "triggers": {
+    "en": [
+      "Which Google skill should I use for Cloud Run and BigQuery?",
+      "Is there an official Google skill for web sign-in?",
+      "Suggest a lean GCP skill set for a new backend team",
+      "Browse the skill index inside the google/skills repo"
+    ],
+    "vi": [
+      "Nên dùng skill Google nào cho bài toán Cloud Run và BigQuery?",
+      "Có skill chính chủ của Google cho đăng nhập web không?",
+      "Gợi ý bộ skill GCP gọn nhẹ cho team backend mới",
+      "Tra cứu danh mục skill trong repo google/skills"
+    ]
+  },
+  "workflowSteps": [
+    {
+      "title": {
+        "en": "Read Google product catalog & task domain",
+        "vi": "Đọc danh mục sản phẩm & bài toán Google"
+      },
+      "description": {
+        "en": "Classify the request under Compute (Cloud Run/GKE), Data (BigQuery), AI (Gemini), or Identity.",
+        "vi": "Phân loại yêu cầu thuộc nhóm Compute (Cloud Run/GKE), Data (BigQuery), AI (Gemini) hay Identity."
+      },
+      "kind": "read"
+    },
+    {
+      "title": {
+        "en": "Map to the matching official skill",
+        "vi": "Ánh xạ sang skill chính chủ tương ứng"
+      },
+      "description": {
+        "en": "Select the exact skill from the verified index to avoid loading unrelated skills into context.",
+        "vi": "Chọn đúng skill từ bảng chỉ mục đã xác minh để tránh nạp quá nhiều skill không liên quan vào context."
+      },
+      "kind": "analyze"
+    },
+    {
+      "title": {
+        "en": "Output minimal install recommendation",
+        "vi": "Xuất gợi ý cài đặt tối giản"
+      },
+      "description": {
+        "en": "Return the skill name, selection rationale, and direct install command from google/skills.",
+        "vi": "Trả về tên skill, lý do nên chọn và lệnh cài đặt trực tiếp từ google/skills."
+      },
+      "kind": "output"
+    }
+  ],
+  "beforeAfter": {
+    "prompt": {
+      "en": "My team builds an AI app on Cloud Run with BigQuery logs and Google sign-in — which skills should we install?",
+      "vi": "Team mình làm app AI chạy trên Cloud Run, lưu log ở BigQuery và login Google thì cần cài những skill nào?"
+    },
+    "before": {
+      "en": "You should install every available GCP skill just in case you need them later, and search online for extra SDK and OAuth docs.",
+      "vi": "Bạn nên cài tất cả skill GCP có sẵn để phòng khi cần dùng đến, rồi tự tìm thêm tài liệu SDK và OAuth trên mạng."
+    },
+    "after": {
+      "en": "Install only the 3 official skills this stack needs:\n1. cloud-run-basics — Safe container packaging & deployment\n2. bigquery-basics — Partitioned tables & query cost control\n3. sign-in-with-google-web — GIS integration & server-side ID token verification\n\nInstall command:\nnpx skills add google/skills@cloud-run-basics google/skills@bigquery-basics google/skills@sign-in-with-google-web",
+      "vi": "Chỉ cần cài đúng 3 skill chính chủ cho bài toán này:\n1. cloud-run-basics — Đóng gói & deploy container an toàn\n2. bigquery-basics — Thiết kế bảng partition & kiểm soát chi phí query\n3. sign-in-with-google-web — Tích hợp GIS & verify ID token server-side\n\nLệnh cài:\nnpx skills add google/skills@cloud-run-basics google/skills@bigquery-basics google/skills@sign-in-with-google-web"
+    },
+    "keyDifference": {
+      "en": "Selects only the essential official Google skills to save context tokens instead of over-installing or pulling unverified sources.",
+      "vi": "Chọn lọc chính xác bộ skill chính chủ Google vừa đủ dùng, tiết kiệm token context thay vì cài tràn lan hoặc tìm nguồn không kiểm chứng."
+    }
+  },
+  "audit": {
+    "riskLevel": "safe",
+    "riskLabel": {
+      "en": "Read-only Catalog",
+      "vi": "Read-only Catalog"
+    },
+    "permissions": {
+      "en": ["Read the Google skills catalog index"],
+      "vi": ["Đọc danh mục chỉ mục skill Google"]
+    },
+    "requiresCli": [],
+    "notes": {
+      "en": "Contains only an index of official Google skills; runs no system commands and queries no third-party registry. Avoid installing alongside find-skills to prevent overlapping triggers.",
+      "vi": "Chỉ chứa bảng chỉ mục skill chính chủ của Google, không chạy lệnh hệ thống và không truy vấn registry bên thứ ba. Nên tránh cài chung với find-skills để không bị chồng chéo trigger."
+    }
+  },
+  "metrics": {
+    "metadataTokens": 54,
+    "fullTokens": 1250
+  },
+  "conflictsWith": ["find-skills"],
+  "supportedAgents": ["antigravity", "claude-code", "cursor", "codex", "gemini-cli"]
+}

@@ -1,0 +1,124 @@
+{
+  "id": "cloud-run-basics",
+  "slug": "cloud-run-basics",
+  "name": "Google Cloud Run Basics",
+  "tagline": {
+    "en": "Package and deploy serverless containers to Cloud Run the right way.",
+    "vi": "Đóng gói và triển khai container serverless lên Cloud Run đúng chuẩn."
+  },
+  "summary": {
+    "en": "End-to-end guidance from writing an optimized Dockerfile, listening on the PORT env var, and binding Secret Manager to deploying and tuning auto-scaling on Google Cloud Run. Helps avoid classic pitfalls like failed startup probes, high cold starts, or leaking secrets in env vars.",
+    "vi": "Hướng dẫn toàn trình từ viết Dockerfile tối ưu, lắng nghe biến môi trường PORT, quản lý Secret Manager đến deploy và cấu hình auto-scaling trên Google Cloud Run. Tránh các lỗi kinh điển như container không start kịp, cold start cao hoặc lộ key trong biến môi trường."
+  },
+  "category": "cloud",
+  "roles": ["Cloud Engineer", "Backend Engineer", "DevOps Engineer"],
+  "source": {
+    "repo": "google/skills",
+    "skillPath": "skills/cloud-run-basics/SKILL.md",
+    "githubUrl": "https://github.com/google/skills/blob/main/skills/cloud-run-basics/SKILL.md",
+    "installId": "google/skills@cloud-run-basics",
+    "author": "Google Cloud",
+    "verifiedAt": "2026-12-27",
+    "verifiedBy": "Skill Studio Curator"
+  },
+  "triggers": {
+    "en": [
+      "Write a Dockerfile and deploy my Node.js API to Cloud Run",
+      "Attach Secret Manager and set min-instances for a Cloud Run service",
+      "My container fails the port 8080 health check on Cloud Run",
+      "Tune concurrency and CPU throttling to optimize Cloud Run costs"
+    ],
+    "vi": [
+      "Viết Dockerfile và hướng dẫn deploy API Node.js lên Cloud Run",
+      "Gắn Secret Manager và cấu hình min-instances cho Cloud Run service",
+      "Container của mình fail health check cổng 8080 trên Cloud Run",
+      "Giới hạn concurrency và CPU throttling để tối ưu chi phí"
+    ]
+  },
+  "workflowSteps": [
+    {
+      "title": {
+        "en": "Read app source & Dockerfile",
+        "vi": "Đọc mã nguồn app & Dockerfile"
+      },
+      "description": {
+        "en": "Identify runtime, default listening port, and required environment variables or secrets.",
+        "vi": "Xác định runtime, cổng lắng nghe mặc định và các biến môi trường/secret mà dịch vụ yêu cầu."
+      },
+      "kind": "read"
+    },
+    {
+      "title": {
+        "en": "Verify stateless container requirements",
+        "vi": "Kiểm tra điều kiện container stateless"
+      },
+      "description": {
+        "en": "Confirm the app binds to 0.0.0.0:$PORT, avoids persistent local disk writes, and bakes no secrets into the image.",
+        "vi": "Xác minh app lắng nghe trên 0.0.0.0:$PORT, không ghi file lâu dài vào ổ đĩa cục bộ và không chứa secret trong image."
+      },
+      "kind": "analyze"
+    },
+    {
+      "title": {
+        "en": "Prepare build & Cloud Run deploy command",
+        "vi": "Chuẩn bị lệnh build & deploy Cloud Run"
+      },
+      "description": {
+        "en": "Generate gcloud run deploy with memory, concurrency, least-privilege service account, and secret bindings.",
+        "vi": "Sinh lệnh gcloud run deploy kèm cấu hình memory, concurrency, service account quyền tối thiểu và secret binding."
+      },
+      "kind": "command"
+    },
+    {
+      "title": {
+        "en": "Output post-deploy verification checklist",
+        "vi": "Xuất checklist xác minh sau triển khai"
+      },
+      "description": {
+        "en": "List checks for logs, service URL, health endpoint, and traffic-based cost estimates.",
+        "vi": "Liệt kê bước kiểm tra log, URL dịch vụ, health endpoint và ước lượng chi phí theo traffic."
+      },
+      "kind": "output"
+    }
+  ],
+  "beforeAfter": {
+    "prompt": {
+      "en": "Deploy a production API to Cloud Run with a secure DATABASE_URL.",
+      "vi": "Triển khai API production lên Cloud Run có dùng DATABASE_URL bảo mật."
+    },
+    "before": "gcloud run deploy my-api \\\n  --source . \\\n  --set-env-vars DATABASE_URL=postgres://admin:pass@db/prod \\\n  --allow-unauthenticated",
+    "after": "gcloud run deploy my-api \\\n  --source . \\\n  --region asia-southeast1 \\\n  --service-account api-runner@my-proj.iam.gserviceaccount.com \\\n  --set-secrets DATABASE_URL=prod-db-url:latest \\\n  --min-instances 0 --max-instances 10 \\\n  --concurrency 80 \\\n  --no-allow-unauthenticated",
+    "keyDifference": {
+      "en": "Moves credentials into Secret Manager instead of plain-text env vars, assigns a dedicated least-privilege service account, and sets explicit region and scaling bounds.",
+      "vi": "Đưa mật khẩu vào Secret Manager thay vì lộ plain-text trong env vars, chỉ định service account riêng quyền tối thiểu và thiết lập vùng + giới hạn scaling rõ ràng."
+    }
+  },
+  "audit": {
+    "riskLevel": "caution",
+    "riskLabel": {
+      "en": "CLI Commands",
+      "vi": "CLI Commands"
+    },
+    "permissions": {
+      "en": [
+        "Read Dockerfile and project configuration",
+        "Suggest or run gcloud deploy commands (after user confirmation)"
+      ],
+      "vi": [
+        "Đọc Dockerfile và cấu hình dự án",
+        "Gợi ý hoặc chạy lệnh gcloud deploy (khi user xác nhận)"
+      ]
+    },
+    "requiresCli": ["gcloud"],
+    "notes": {
+      "en": "Includes gcloud deploy instructions that affect cloud resources and billing. Always verify project ID and region before running.",
+      "vi": "Có chứa hướng dẫn chạy lệnh gcloud deploy ảnh hưởng tài nguyên và chi phí cloud. Luôn kiểm tra project ID và region trước khi thực thi."
+    }
+  },
+  "metrics": {
+    "metadataTokens": 66,
+    "fullTokens": 2150
+  },
+  "conflictsWith": [],
+  "supportedAgents": ["antigravity", "claude-code", "cursor", "codex", "gemini-cli"]
+}

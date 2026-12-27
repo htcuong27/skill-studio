@@ -1,0 +1,23 @@
+{
+  "id": "frontend-nextjs",
+  "slug": "frontend-nextjs",
+  "role": {
+    "en": "Frontend / Next.js",
+    "vi": "Frontend / Next.js"
+  },
+  "title": {
+    "en": "Frontend Next.js Starter Pack",
+    "vi": "Frontend Next.js Starter Pack"
+  },
+  "description": {
+    "en": "A lean 3-skill bundle for fast React/Next.js interfaces, clean component architecture, and secure Google sign-in from day one.",
+    "vi": "Bộ 3 skill gọn nhẹ giúp xây dựng giao diện React/Next.js chạy nhanh, kiến trúc component sạch và tích hợp đăng nhập Google an toàn ngay từ ngày đầu."
+  },
+  "accentColor": "blue",
+  "skillIds": [
+    "vercel-react-best-practices",
+    "vercel-composition-patterns",
+    "sign-in-with-google-web"
+  ],
+  "recommendedScope": "project"
+}

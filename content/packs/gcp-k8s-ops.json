@@ -1,0 +1,24 @@
+{
+  "id": "gcp-k8s-ops",
+  "slug": "gcp-k8s-ops",
+  "role": {
+    "en": "DevOps / SRE",
+    "vi": "DevOps / SRE"
+  },
+  "title": {
+    "en": "GKE & Operations Pack",
+    "vi": "GKE & Operations Pack"
+  },
+  "description": {
+    "en": "A global-scope bundle for infra engineers operating GKE clusters, applying least-privilege gcloud access, securing web sign-in, and discovering official Google skills.",
+    "vi": "Bộ skill cài mức global cho kỹ sư hạ tầng vận hành cluster GKE, kiểm soát quyền gcloud theo least privilege, bảo mật đăng nhập web và tra cứu skill chính chủ Google."
+  },
+  "accentColor": "violet",
+  "skillIds": [
+    "gke-basics",
+    "gcloud",
+    "sign-in-with-google-web",
+    "finding-google-skills"
+  ],
+  "recommendedScope": "global"
+}

@@ -1,0 +1,119 @@
+{
+  "id": "find-skills",
+  "slug": "find-skills",
+  "name": "Find Skills (Ecosystem)",
+  "tagline": {
+    "en": "Discover and recommend relevant Agent Skills from the skills.sh ecosystem.",
+    "vi": "Tìm kiếm và gợi ý Agent Skills phù hợp từ hệ sinh thái skills.sh."
+  },
+  "summary": {
+    "en": "Helps AI search community Agent Skills whenever you tackle a new task like Playwright E2E, UI design, or CI/CD optimization. Instead of writing workflows from scratch, this skill runs the registry CLI and suggests vetted install commands.",
+    "vi": "Giúp AI chủ động tìm trong kho Agent Skills cộng đồng khi bạn gặp một tác vụ mới như Playwright E2E, thiết kế UI hay tối ưu CI/CD. Thay vì tự viết quy trình từ số không, skill này hướng dẫn chạy CLI tra cứu và gợi ý lệnh cài đặt chuẩn."
+  },
+  "category": "workflow",
+  "roles": ["Fullstack Developer", "Tech Lead", "AI Power User"],
+  "source": {
+    "repo": "vercel-labs/skills",
+    "skillPath": "skills/find-skills/SKILL.md",
+    "githubUrl": "https://github.com/vercel-labs/skills/blob/main/skills/find-skills/SKILL.md",
+    "installId": "vercel-labs/skills@find-skills",
+    "author": "Vercel Labs",
+    "verifiedAt": "2026-12-27",
+    "verifiedBy": "Skill Studio Curator"
+  },
+  "triggers": {
+    "en": [
+      "Find an Agent Skill that helps write Playwright tests",
+      "Are there reputable skills for Docker or Terraform?",
+      "How can I extend my AI's capabilities for Next.js?",
+      "Search and install a skill from the skills.sh community registry"
+    ],
+    "vi": [
+      "Tìm giúp mình một Agent Skill hỗ trợ viết test Playwright",
+      "Có skill nào uy tín cho Docker hoặc Terraform không?",
+      "Làm sao để mở rộng khả năng cho AI khi làm Next.js?",
+      "Tra cứu và cài đặt skill từ kho cộng đồng skills.sh"
+    ]
+  },
+  "workflowSteps": [
+    {
+      "title": {
+        "en": "Identify need & technical keywords",
+        "vi": "Xác định nhu cầu & từ khóa kỹ thuật"
+      },
+      "description": {
+        "en": "Distill the user's request into a concrete domain and technology (e.g., testing, postgres, nextjs).",
+        "vi": "Rút gọn bài toán người dùng đang hỏi thành lĩnh vực và công nghệ cụ thể (vd: testing, postgres, nextjs)."
+      },
+      "kind": "analyze"
+    },
+    {
+      "title": {
+        "en": "Search the skills ecosystem via CLI",
+        "vi": "Chạy lệnh tìm kiếm trong hệ sinh thái skills"
+      },
+      "description": {
+        "en": "Run npx skills find <query> to query skills available in the open registry.",
+        "vi": "Dùng npx skills find <query> để truy vấn danh sách skill đang có trên registry mở."
+      },
+      "kind": "command"
+    },
+    {
+      "title": {
+        "en": "Present candidates with install commands",
+        "vi": "Trình bày ứng viên kèm lệnh cài đặt"
+      },
+      "description": {
+        "en": "Show author source, install count, and npx skills add commands so the user can review before installing.",
+        "vi": "Liệt kê nguồn tác giả, số lượt cài đặt và câu lệnh npx skills add để người dùng tự kiểm duyệt trước khi cài."
+      },
+      "kind": "output"
+    }
+  ],
+  "beforeAfter": {
+    "prompt": {
+      "en": "Is there a way to help AI review accessibility more accurately?",
+      "vi": "Có cách nào giúp AI review accessibility chuẩn hơn không?"
+    },
+    "before": {
+      "en": "You can remind the AI to check color contrast, image alt attributes, aria-labels, and keyboard navigation manually in every prompt.",
+      "vi": "Bạn có thể nhắc AI kiểm tra tương phản màu, thẻ alt cho ảnh, nhãn aria-label và điều hướng bàn phím bằng tay trong từng prompt."
+    },
+    "after": {
+      "en": "Found a specialized skill:\n- npx skills find accessibility\nTop candidate: web-design-guidelines (vercel-labs/agent-skills)\n\nInstall command after you review the source:\nnpx skills add vercel-labs/agent-skills@web-design-guidelines",
+      "vi": "Đã tìm thấy skill chuyên biệt:\n- npx skills find accessibility\nỨng viên nổi bật: web-design-guidelines (vercel-labs/agent-skills)\n\nLệnh cài đặt sau khi bạn kiểm tra nguồn:\nnpx skills add vercel-labs/agent-skills@web-design-guidelines"
+    },
+    "keyDifference": {
+      "en": "Actively searches the ecosystem for a specialized skill and returns a verifiable install command instead of generic manual tips.",
+      "vi": "Chủ động tra cứu skill chuyên dụng từ kho hệ sinh thái và đưa lệnh cài có thể kiểm chứng thay vì trả lời mẹo chung chung."
+    }
+  },
+  "audit": {
+    "riskLevel": "caution",
+    "riskLabel": {
+      "en": "External Registry CLI",
+      "vi": "External Registry CLI"
+    },
+    "permissions": {
+      "en": [
+        "Run npx skills find against the public registry",
+        "May suggest installing third-party skills"
+      ],
+      "vi": [
+        "Chạy npx skills find truy vấn registry công khai",
+        "Có thể đề xuất cài đặt skill bên thứ ba"
+      ]
+    },
+    "requiresCli": ["npx"],
+    "notes": {
+      "en": "Use for discovery and suggestions only; always inspect the GitHub source and SKILL.md before installing unverified community skills. Overlaps in orchestration role with finding-google-skills.",
+      "vi": "Chỉ nên dùng để tìm và gợi ý; hãy luôn kiểm tra nguồn GitHub và nội dung SKILL.md trước khi cài skill cộng đồng không rõ tác giả. Trùng vai trò điều phối với finding-google-skills."
+    }
+  },
+  "metrics": {
+    "metadataTokens": 58,
+    "fullTokens": 1450
+  },
+  "conflictsWith": ["finding-google-skills"],
+  "supportedAgents": ["antigravity", "claude-code", "cursor", "codex", "gemini-cli"]
+}

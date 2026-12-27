@@ -1,0 +1,124 @@
+{
+  "id": "bigquery-basics",
+  "slug": "bigquery-basics",
+  "name": "BigQuery Basics",
+  "tagline": {
+    "en": "Write cost-efficient analytics SQL and control data scan costs on BigQuery.",
+    "vi": "Viết SQL phân tích hiệu quả và kiểm soát chi phí quét dữ liệu trên BigQuery."
+  },
+  "summary": {
+    "en": "Helps AI write accurate BigQuery GoogleSQL queries that leverage partitioning and clustering to avoid expensive full-table scans. It also guides dry-run byte estimation and clean analytics table design for data teams.",
+    "vi": "Giúp AI tạo truy vấn BigQuery GoogleSQL chuẩn xác, tận dụng partitioning và clustering để tránh quét toàn bảng tốn kém. Đồng thời hướng dẫn dùng dry-run ước lượng dung lượng quét và thiết kế bảng phân tích sạch cho team data."
+  },
+  "category": "ai-data",
+  "roles": ["Data Analyst", "Data Engineer", "Analytics Engineer"],
+  "source": {
+    "repo": "google/skills",
+    "skillPath": "skills/bigquery-basics/SKILL.md",
+    "githubUrl": "https://github.com/google/skills/blob/main/skills/bigquery-basics/SKILL.md",
+    "installId": "google/skills@bigquery-basics",
+    "author": "Google Cloud",
+    "verifiedAt": "2026-12-27",
+    "verifiedBy": "Skill Studio Curator"
+  },
+  "triggers": {
+    "en": [
+      "Optimize this BigQuery SQL query to reduce GB scanned",
+      "Design an events table partitioned by date and clustered by user_id",
+      "Check query cost with bq dry_run before executing",
+      "Convert Postgres SQL syntax to BigQuery GoogleSQL"
+    ],
+    "vi": [
+      "Tối ưu câu SQL BigQuery này để giảm số GB bị quét",
+      "Thiết kế bảng events có partition theo ngày và cluster theo user_id",
+      "Kiểm tra chi phí câu query bằng bq dry_run trước khi chạy",
+      "Chuyển cú pháp SQL Postgres sang GoogleSQL trên BigQuery"
+    ]
+  },
+  "workflowSteps": [
+    {
+      "title": {
+        "en": "Read SQL query and table schema",
+        "vi": "Đọc câu SQL và cấu trúc schema bảng"
+      },
+      "description": {
+        "en": "Inspect column lists, partition keys, clustering columns, and expected table size.",
+        "vi": "Xem danh sách cột, khóa partition, cụm cluster và kích thước dữ liệu dự kiến."
+      },
+      "kind": "read"
+    },
+    {
+      "title": {
+        "en": "Estimate bytes processed & full-scan risks",
+        "vi": "Ước lượng bytes processed & lỗi full scan"
+      },
+      "description": {
+        "en": "Flag SELECT *, functions wrapping partition columns, or JOINs missing date filters.",
+        "vi": "Phát hiện SELECT *, hàm bọc quanh cột partition hoặc JOIN thiếu điều kiện lọc thời gian."
+      },
+      "kind": "analyze"
+    },
+    {
+      "title": {
+        "en": "Suggest a dry-run verification command",
+        "vi": "Đề xuất lệnh dry-run kiểm chứng"
+      },
+      "description": {
+        "en": "Generate bq query --dry_run --use_legacy_sql=false to measure exact scan volume before running.",
+        "vi": "Sinh lệnh bq query --dry_run --use_legacy_sql=false để đo chính xác dung lượng trước khi chạy thật."
+      },
+      "kind": "command"
+    },
+    {
+      "title": {
+        "en": "Output optimized SQL & schema tips",
+        "vi": "Xuất câu SQL tối ưu & gợi ý schema"
+      },
+      "description": {
+        "en": "Return a query selecting only needed columns with an explanation of estimated cost savings.",
+        "vi": "Trả về truy vấn chỉ đọc đúng cột cần thiết kèm giải thích mức tiết kiệm chi phí."
+      },
+      "kind": "output"
+    }
+  ],
+  "beforeAfter": {
+    "prompt": {
+      "en": "Count daily orders over the last 30 days from a 4 TB events table.",
+      "vi": "Đếm số đơn hàng theo ngày trong 30 ngày gần nhất từ bảng events 4 TB."
+    },
+    "before": "SELECT *\nFROM `proj.analytics.events`\nWHERE FORMAT_DATE('%Y-%m-%d', event_date) >= '2026-11-27';",
+    "after": "SELECT\n  event_date,\n  COUNT(*) AS total_orders\nFROM `proj.analytics.events`\nWHERE event_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 30 DAY)\n  AND event_type = 'order_completed'\nGROUP BY event_date\nORDER BY event_date DESC;",
+    "keyDifference": {
+      "en": "Drops SELECT * (BigQuery is columnar) and avoids wrapping event_date in a function to enable partition pruning, saving hundreds of GB per query.",
+      "vi": "Bỏ SELECT * (do BigQuery lưu theo cột) và tránh bọc hàm lên event_date giúp kích hoạt partition pruning, giảm hàng trăm GB dữ liệu quét mỗi lần chạy."
+    }
+  },
+  "audit": {
+    "riskLevel": "caution",
+    "riskLabel": {
+      "en": "CLI & Billing Risk",
+      "vi": "CLI & Billing Risk"
+    },
+    "permissions": {
+      "en": [
+        "Read SQL files and analytics notebooks",
+        "Suggest bq CLI commands and BigQuery queries"
+      ],
+      "vi": [
+        "Đọc file SQL/notebook phân tích",
+        "Gợi ý lệnh bq CLI và truy vấn BigQuery"
+      ]
+    },
+    "requiresCli": ["bq", "gcloud"],
+    "notes": {
+      "en": "On-demand BigQuery queries bill by bytes scanned; always run with --dry_run first on large tables.",
+      "vi": "Truy vấn BigQuery theo mô hình on-demand tính tiền theo dung lượng quét; luôn ưu tiên chạy cờ --dry_run trước với bảng lớn."
+    }
+  },
+  "metrics": {
+    "metadataTokens": 70,
+    "fullTokens": 2450
+  },
+  "conflictsWith": [],
+  "supportedAgents": ["antigravity", "claude-code", "cursor", "codex", "gemini-cli"]
+}

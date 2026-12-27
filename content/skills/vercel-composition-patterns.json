@@ -1,0 +1,119 @@
+{
+  "id": "vercel-composition-patterns",
+  "slug": "vercel-composition-patterns",
+  "name": "Vercel Composition Patterns",
+  "tagline": {
+    "en": "Design scalable React components without boolean prop explosion.",
+    "vi": "Thiết kế React component dễ mở rộng, nói không với boolean prop explosion."
+  },
+  "summary": {
+    "en": "Guides modern component patterns like Compound Components, flexible Context Providers, and render props to keep APIs clean as products grow. Includes React 19 updates such as dropping forwardRef and using the use() hook.",
+    "vi": "Hướng dẫn áp dụng các mẫu thiết kế component hiện đại như Compound Components, Context Provider linh hoạt và render props để giữ API sạch sẽ khi sản phẩm lớn dần. Hỗ trợ cả các cập nhật mới của React 19 như bỏ forwardRef và dùng hook use()."
+  },
+  "category": "frontend",
+  "roles": ["Frontend Engineer", "Design System Engineer", "UI Architect"],
+  "source": {
+    "repo": "vercel-labs/agent-skills",
+    "skillPath": "skills/composition-patterns/SKILL.md",
+    "githubUrl": "https://github.com/vercel-labs/agent-skills/blob/main/skills/composition-patterns/SKILL.md",
+    "installId": "vercel-labs/agent-skills@vercel-composition-patterns",
+    "author": "Vercel Engineering",
+    "verifiedAt": "2026-12-27",
+    "verifiedBy": "Skill Studio Curator"
+  },
+  "triggers": {
+    "en": [
+      "Refactor a Modal component with too many boolean props",
+      "Design a Compound Component for Card or Dropdown in our design system",
+      "Migrate components using forwardRef to React 19 style",
+      "Lift shared state into a Provider for better UI reuse"
+    ],
+    "vi": [
+      "Refactor component Modal đang có quá nhiều boolean props",
+      "Thiết kế Compound Component cho Card hoặc Dropdown trong design system",
+      "Chuyển component dùng forwardRef sang chuẩn React 19",
+      "Tách state dùng chung ra Provider để UI dễ tái sử dụng"
+    ]
+  },
+  "workflowSteps": [
+    {
+      "title": {
+        "en": "Read props API & current component tree",
+        "vi": "Đọc API props & cây component hiện tại"
+      },
+      "description": {
+        "en": "Analyze all props, conditional render branches, and tight coupling between state and UI.",
+        "vi": "Phân tích tất cả props, nhánh render điều kiện và điểm ràng buộc chặt (coupling) giữa state với giao diện."
+      },
+      "kind": "read"
+    },
+    {
+      "title": {
+        "en": "Spot boolean prop proliferation",
+        "vi": "Nhận diện boolean prop proliferation"
+      },
+      "description": {
+        "en": "Flag flags like isCompact, hasHeader, showFooter, and hideClose that multiply possible UI states exponentially.",
+        "vi": "Đánh dấu các cờ như isCompact, hasHeader, showFooter, hideClose khiến số tổ hợp trạng thái tăng theo cấp số nhân."
+      },
+      "kind": "analyze"
+    },
+    {
+      "title": {
+        "en": "Propose Compound Component architecture",
+        "vi": "Đề xuất kiến trúc Compound Component"
+      },
+      "description": {
+        "en": "Split into clear subcomponents (Root, Header, Body, Footer) backed by internal Context so callers compose freely.",
+        "vi": "Chia thành các subcomponent rõ vai trò (Root, Header, Body, Footer) kết hợp Context nội bộ để người gọi tự lắp ghép."
+      },
+      "kind": "output"
+    }
+  ],
+  "beforeAfter": {
+    "prompt": {
+      "en": "Design a message Composer component supporting both attachment and quick-send variants.",
+      "vi": "Thiết kế component Composer gửi tin nhắn hỗ trợ bản có đính kèm file và bản chỉ gửi nhanh."
+    },
+    "before": {
+      "en": "<Composer\n  isCompact={true}\n  hasAttachments={false}\n  showEmojiPicker={true}\n  isThreadReply={false}\n  submitLabel=\"Send\"\n  onSubmit={handleSend}\n/>",
+      "vi": "<Composer\n  isCompact={true}\n  hasAttachments={false}\n  showEmojiPicker={true}\n  isThreadReply={false}\n  submitLabel=\"Gửi\"\n  onSubmit={handleSend}\n/>"
+    },
+    "after": {
+      "en": "<Composer.Provider onSubmit={handleSend}>\n  <Composer.Frame variant=\"compact\">\n    <Composer.Input placeholder=\"Type a message...\" />\n    <Composer.Footer>\n      <Composer.EmojiButton />\n      <Composer.Submit>Send</Composer.Submit>\n    </Composer.Footer>\n  </Composer.Frame>\n</Composer.Provider>",
+      "vi": "<Composer.Provider onSubmit={handleSend}>\n  <Composer.Frame variant=\"compact\">\n    <Composer.Input placeholder=\"Nhập tin nhắn...\" />\n    <Composer.Footer>\n      <Composer.EmojiButton />\n      <Composer.Submit>Gửi</Composer.Submit>\n    </Composer.Footer>\n  </Composer.Frame>\n</Composer.Provider>"
+    },
+    "keyDifference": {
+      "en": "Replaces 5+ unpredictable boolean flags with self-documenting Compound Components, making new variants effortless without bloating the root API.",
+      "vi": "Thay 5+ cờ boolean khó đoán bằng cấu trúc Compound Component tự mô tả, dễ thêm biến thể mới mà không làm phình API gốc."
+    }
+  },
+  "audit": {
+    "riskLevel": "safe",
+    "riskLabel": {
+      "en": "Read-only Knowledge",
+      "vi": "Read-only Knowledge"
+    },
+    "permissions": {
+      "en": [
+        "Read and analyze React components",
+        "Suggest TypeScript/TSX structural refactors"
+      ],
+      "vi": [
+        "Đọc và phân tích component React",
+        "Đề xuất refactor cấu trúc TypeScript/TSX"
+      ]
+    },
+    "requiresCli": [],
+    "notes": {
+      "en": "Pure UI architecture and React 19 knowledge. Completely safe with no system or external service permissions.",
+      "vi": "Thuần kiến thức kiến trúc UI và React 19. An toàn tuyệt đối, không yêu cầu quyền hệ thống hoặc dịch vụ ngoài."
+    }
+  },
+  "metrics": {
+    "metadataTokens": 64,
+    "fullTokens": 2400
+  },
+  "conflictsWith": [],
+  "supportedAgents": ["antigravity", "claude-code", "cursor", "codex", "gemini-cli"]
+}

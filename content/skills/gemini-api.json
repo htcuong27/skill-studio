@@ -1,0 +1,113 @@
+{
+  "id": "gemini-api",
+  "slug": "gemini-api",
+  "name": "Gemini API",
+  "tagline": {
+    "en": "Integrate Gemini API using the latest @google/genai SDK, Structured Outputs, and streaming.",
+    "vi": "Tích hợp Gemini API với SDK @google/genai mới nhất, Structured Outputs và streaming."
+  },
+  "summary": {
+    "en": "Ensures AI uses the current official SDK instead of deprecated packages while applying Structured Outputs (JSON Schema), Function Calling, and safe server-side API key management. Helps build reliable, token-efficient AI features.",
+    "vi": "Đảm bảo AI sử dụng đúng SDK chính thức hiện hành thay vì package cũ đã ngừng phát triển, đồng thời áp dụng chuẩn Structured Outputs (JSON Schema), Function Calling và quản lý API key an toàn phía server. Giúp xây dựng tính năng AI ổn định và tiết kiệm token."
+  },
+  "category": "ai-data",
+  "roles": ["AI Engineer", "Fullstack Developer", "Backend Engineer"],
+  "source": {
+    "repo": "google/skills",
+    "skillPath": "skills/gemini-api/SKILL.md",
+    "githubUrl": "https://github.com/google/skills/blob/main/skills/gemini-api/SKILL.md",
+    "installId": "google/skills@gemini-api",
+    "author": "Google AI",
+    "verifiedAt": "2026-12-27",
+    "verifiedBy": "Skill Studio Curator"
+  },
+  "triggers": {
+    "en": [
+      "Integrate Gemini API returning Zod-validated JSON in Next.js",
+      "Migrate from legacy @google/generative-ai SDK to @google/genai",
+      "Build a streaming chat endpoint with Gemini without exposing API keys",
+      "Set up Function Calling so an AI assistant can call internal APIs"
+    ],
+    "vi": [
+      "Tích hợp Gemini API trả về JSON theo Zod schema trong Next.js",
+      "Chuyển code từ SDK @google/generative-ai cũ sang @google/genai mới",
+      "Viết streaming chat endpoint với Gemini an toàn không lộ API key",
+      "Thiết lập Function Calling cho trợ lý AI gọi API nội bộ"
+    ]
+  },
+  "workflowSteps": [
+    {
+      "title": {
+        "en": "Read package.json & current LLM code",
+        "vi": "Đọc package.json & code gọi LLM hiện tại"
+      },
+      "description": {
+        "en": "Inspect SDK package name, model identifier, and where GEMINI_API_KEY is stored (server vs. client).",
+        "vi": "Kiểm tra tên SDK, tên model đang dùng và vị trí lưu GEMINI_API_KEY (server hay client)."
+      },
+      "kind": "read"
+    },
+    {
+      "title": {
+        "en": "Flag legacy SDKs, exposed keys, or manual JSON parsing",
+        "vi": "Phát hiện SDK cũ, lộ key hoặc parse JSON thủ công"
+      },
+      "description": {
+        "en": "Call out browser-side API calls or brittle regex JSON extraction instead of structured schemas.",
+        "vi": "Đánh dấu rủi ro gọi API trực tiếp trên trình duyệt hoặc dùng regex cắt JSON thay vì structured schema."
+      },
+      "kind": "analyze"
+    },
+    {
+      "title": {
+        "en": "Generate modern SDK code with validation",
+        "vi": "Sinh code tích hợp SDK mới kèm validation"
+      },
+      "description": {
+        "en": "Install @google/genai, declare responseMimeType + responseSchema, and handle errors and rate limits cleanly.",
+        "vi": "Cài đặt @google/genai, khai báo responseMimeType + responseSchema và xử lý lỗi/rate-limit rõ ràng."
+      },
+      "kind": "output"
+    }
+  ],
+  "beforeAfter": {
+    "prompt": {
+      "en": "Call Gemini to extract title and tags as JSON from a paragraph of text.",
+      "vi": "Gọi Gemini để trích xuất title và tags dạng JSON từ một đoạn văn bản."
+    },
+    "before": "import { GoogleGenerativeAI } from '@google/generative-ai';\nconst genAI = new GoogleGenerativeAI(process.env.NEXT_PUBLIC_GEMINI_KEY!);\nconst res = await genAI.getGenerativeModel({ model: 'gemini-pro' }).generateContent(prompt);\nconst data = JSON.parse(res.response.text());",
+    "after": "import { GoogleGenAI, Type } from '@google/genai';\nconst ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });\nconst response = await ai.models.generateContent({\n  model: 'gemini-2.5-flash',\n  contents: prompt,\n  config: {\n    responseMimeType: 'application/json',\n    responseSchema: {\n      type: Type.OBJECT,\n      properties: {\n        title: { type: Type.STRING },\n        tags: { type: Type.ARRAY, items: { type: Type.STRING } }\n      },\n      required: ['title', 'tags']\n    }\n  }\n});\nconst data = JSON.parse(response.text ?? '{}');",
+    "keyDifference": {
+      "en": "Upgrades to @google/genai, keeps the API key server-only (drops NEXT_PUBLIC_), and enforces JSON structure with responseSchema instead of hoping the model formats it right.",
+      "vi": "Chuyển sang SDK @google/genai mới nhất, giấu API key ở server (bỏ tiền tố NEXT_PUBLIC_) và ép kiểu đầu ra JSON bằng responseSchema thay vì hy vọng model tự trả đúng format."
+    }
+  },
+  "audit": {
+    "riskLevel": "caution",
+    "riskLabel": {
+      "en": "Needs API Key",
+      "vi": "Needs API Key"
+    },
+    "permissions": {
+      "en": [
+        "Read AI integration source files",
+        "Requires GEMINI_API_KEY environment variable at runtime"
+      ],
+      "vi": [
+        "Đọc mã nguồn tích hợp AI",
+        "Cần biến môi trường GEMINI_API_KEY khi chạy ứng dụng"
+      ]
+    },
+    "requiresCli": [],
+    "notes": {
+      "en": "Requires a valid API key from Google AI Studio for live calls. Never commit GEMINI_API_KEY to Git or expose it in client-side code.",
+      "vi": "Cần API key hợp lệ từ Google AI Studio khi gọi thực tế. Tuyệt đối không commit GEMINI_API_KEY vào Git hoặc để trong code client-side."
+    }
+  },
+  "metrics": {
+    "metadataTokens": 68,
+    "fullTokens": 2700
+  },
+  "conflictsWith": [],
+  "supportedAgents": ["antigravity", "claude-code", "cursor", "codex", "gemini-cli"]
+}

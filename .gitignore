@@ -1,0 +1,32 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.js
+
+# Next.js build & static export
+/.next/
+/out/
+next-env.d.ts
+
+# Testing & coverage
+/coverage
+
+# Misc
+.DS_Store
+*.pem
+*.tsbuildinfo
+
+# Debug logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local env files
+.env*.local
+.env
+
+# Internal planning, AI instructions & technical docs
+/plan.md
+/AGENTS.md
+/docs/**/*.md

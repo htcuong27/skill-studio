@@ -1,0 +1,107 @@
+{
+  "id": "supabase-postgres-best-practices",
+  "slug": "supabase-postgres-best-practices",
+  "name": "Supabase Postgres Best Practices",
+  "tagline": {
+    "en": "Optimize SQL queries, indexing, schemas, and RLS security for Postgres & Supabase.",
+    "vi": "Tối ưu truy vấn SQL, index, schema và bảo mật RLS cho Postgres & Supabase."
+  },
+  "summary": {
+    "en": "A practical rulebook for Postgres and Supabase: designing effective indexes, avoiding slow RLS policy traps, managing connection pooling, and writing safe migrations. Essential when authoring SQL or reviewing data access before launching to real users.",
+    "vi": "Tập hợp quy tắc tối ưu Postgres và Supabase thực tế: thiết kế chỉ mục (index), tránh bẫy RLS làm chậm truy vấn, quản lý connection pooling và migration an toàn. Rất hữu ích khi viết SQL hoặc review bảo mật dữ liệu trước khi mở cho người dùng thật."
+  },
+  "category": "backend",
+  "roles": ["Backend Engineer", "Fullstack Developer", "Database Engineer"],
+  "source": {
+    "repo": "supabase/agent-skills",
+    "skillPath": "skills/supabase-postgres-best-practices/SKILL.md",
+    "githubUrl": "https://github.com/supabase/agent-skills/blob/main/skills/supabase-postgres-best-practices/SKILL.md",
+    "installId": "supabase/agent-skills@supabase-postgres-best-practices",
+    "author": "Supabase",
+    "verifiedAt": "2026-12-27",
+    "verifiedBy": "Skill Studio Curator"
+  },
+  "triggers": {
+    "en": [
+      "Check whether this RLS policy will slow down queries",
+      "Recommend the right indexes for a 2M-row orders table",
+      "Review this Postgres migration file before running in production",
+      "Fix connection pool exhaustion on Supabase Serverless"
+    ],
+    "vi": [
+      "Kiểm tra policy RLS này có làm chậm query không",
+      "Gợi ý index phù hợp cho bảng orders đang có 2 triệu dòng",
+      "Review file migration Postgres trước khi chạy production",
+      "Sửa lỗi connection pool exhausted trên Supabase Serverless"
+    ]
+  },
+  "workflowSteps": [
+    {
+      "title": {
+        "en": "Read SQL schema & RLS policies",
+        "vi": "Đọc schema SQL & RLS policy"
+      },
+      "description": {
+        "en": "Inspect table definitions, foreign keys, data types, and all attached security policies.",
+        "vi": "Kiểm tra định nghĩa bảng, khóa ngoại, kiểu dữ liệu và toàn bộ policy bảo mật liên quan."
+      },
+      "kind": "read"
+    },
+    {
+      "title": {
+        "en": "Analyze query plans & table-lock risks",
+        "vi": "Phân tích execution plan & rủi ro khóa bảng"
+      },
+      "description": {
+        "en": "Catch sequential scans, per-row auth.uid() calls, and migrations causing long table locks.",
+        "vi": "Phát hiện sequential scan, gọi hàm auth.uid() lặp theo từng dòng và migration gây lock bảng dài."
+      },
+      "kind": "analyze"
+    },
+    {
+      "title": {
+        "en": "Provide optimized SQL & zero-downtime migration",
+        "vi": "Đưa ra SQL tối ưu & migration không downtime"
+      },
+      "description": {
+        "en": "Add composite indexes in optimal column order, wrap (select auth.uid()) in RLS, and stage default-column migrations safely.",
+        "vi": "Thêm index đúng thứ tự cột, bọc (select auth.uid()) trong RLS và tách bước thêm cột có default an toàn."
+      },
+      "kind": "output"
+    }
+  ],
+  "beforeAfter": {
+    "prompt": {
+      "en": "Write an RLS policy allowing members to read only records in their own organization.",
+      "vi": "Viết RLS policy cho phép thành viên chỉ xem các bản ghi thuộc organization của mình."
+    },
+    "before": "create policy \"read_org_items\" on public.items\nfor select using (\n  auth.uid() = user_id\n  and org_id in (select org_id from members where user_id = auth.uid())\n);",
+    "after": "create index if not exists idx_items_org_user on public.items (org_id, user_id);\ncreate index if not exists idx_members_user_org on public.members (user_id, org_id);\n\ncreate policy \"read_org_items\" on public.items\nfor select to authenticated\nusing (\n  (select auth.uid()) = user_id\n  and org_id in (\n    select m.org_id from public.members m\n    where m.user_id = (select auth.uid())\n  )\n);",
+    "keyDifference": {
+      "en": "Wraps (select auth.uid()) so Postgres caches the initPlan once instead of invoking it per row, adds composite indexes in optimal order, and scopes access to the authenticated role.",
+      "vi": "Bọc (select auth.uid()) để Postgres cache initPlan một lần thay vì gọi lặp trên từng dòng, đồng thời thêm composite index đúng thứ tự cột và giới hạn role authenticated."
+    }
+  },
+  "audit": {
+    "riskLevel": "safe",
+    "riskLabel": {
+      "en": "Read-only Knowledge",
+      "vi": "Read-only Knowledge"
+    },
+    "permissions": {
+      "en": ["Read SQL, migration, and Prisma/Drizzle schema files"],
+      "vi": ["Đọc file SQL, migration và schema Prisma/Drizzle"]
+    },
+    "requiresCli": [],
+    "notes": {
+      "en": "Provides schema, query, and RLS design guidance only. Never executes SQL against your database automatically.",
+      "vi": "Chỉ cung cấp hướng dẫn thiết kế schema, query và RLS chuẩn. Không tự ý thực thi SQL lên database."
+    }
+  },
+  "metrics": {
+    "metadataTokens": 74,
+    "fullTokens": 3100
+  },
+  "conflictsWith": [],
+  "supportedAgents": ["antigravity", "claude-code", "cursor", "codex", "gemini-cli"]
+}

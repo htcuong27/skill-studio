@@ -1,0 +1,107 @@
+{
+  "id": "workers-best-practices",
+  "slug": "workers-best-practices",
+  "name": "Cloudflare Workers Best Practices",
+  "tagline": {
+    "en": "Build high-performance edge APIs and apps on Cloudflare Workers.",
+    "vi": "Viết API và ứng dụng edge chuẩn hiệu năng trên Cloudflare Workers."
+  },
+  "summary": {
+    "en": "Ensures Cloudflare Workers code fits the V8 isolate model: proper KV/R2/D1 bindings, ctx.waitUntil() for background work, no leaked global state, and safe streaming. Keeps edge apps fast, reliable, and well within CPU limits.",
+    "vi": "Đảm bảo code Cloudflare Workers tận dụng đúng môi trường V8 isolate: quản lý binding KV/R2/D1 chuẩn, dùng ctx.waitUntil() cho tác vụ nền, tránh rò rỉ state toàn cục và xử lý streaming an toàn. Giúp ứng dụng edge chạy nhanh, ổn định và không vượt giới hạn CPU time."
+  },
+  "category": "cloud",
+  "roles": ["Backend Engineer", "Edge Developer", "Fullstack Developer"],
+  "source": {
+    "repo": "cloudflare/skills",
+    "skillPath": "skills/workers-best-practices/SKILL.md",
+    "githubUrl": "https://github.com/cloudflare/skills/blob/main/skills/workers-best-practices/SKILL.md",
+    "installId": "cloudflare/skills@workers-best-practices",
+    "author": "Cloudflare",
+    "verifiedAt": "2026-12-27",
+    "verifiedBy": "Skill Studio Curator"
+  },
+  "triggers": {
+    "en": [
+      "Review this Worker handling webhooks and logging into D1",
+      "Configure wrangler.jsonc properly for R2 and KV bindings",
+      "Why is my Worker hitting timeouts or leaking request state?",
+      "Optimize streaming responses and caching on Cloudflare Edge"
+    ],
+    "vi": [
+      "Review Worker xử lý webhook và ghi log vào D1 này",
+      "Cấu hình wrangler.jsonc chuẩn cho R2 và KV bindings",
+      "Tại sao Worker của mình bị lỗi timeout hoặc rò rỉ request state?",
+      "Tối ưu streaming response và caching trên Cloudflare Edge"
+    ]
+  },
+  "workflowSteps": [
+    {
+      "title": {
+        "en": "Read Worker handler & wrangler config",
+        "vi": "Đọc handler Worker & cấu hình wrangler"
+      },
+      "description": {
+        "en": "Inspect fetch() entry point, compatibility_date, KV/D1/R2 bindings, and TypeScript Env types.",
+        "vi": "Kiểm tra entry point fetch(), compatibility_date, các binding KV/D1/R2 và kiểu TypeScript Env."
+      },
+      "kind": "read"
+    },
+    {
+      "title": {
+        "en": "Audit runtime limits & edge security",
+        "vi": "Kiểm tra giới hạn runtime & bảo mật edge"
+      },
+      "description": {
+        "en": "Flag mutable global-scope variables, floating promises without waitUntil, and missing webhook signature checks.",
+        "vi": "Rà soát biến mutable ở global scope, promise bị bỏ lỡ không có waitUntil và cách xác thực webhook signature."
+      },
+      "kind": "analyze"
+    },
+    {
+      "title": {
+        "en": "Output safe handler & tuned config",
+        "vi": "Xuất mã handler an toàn & cấu hình tối ưu"
+      },
+      "description": {
+        "en": "Move post-response work into ctx.waitUntil(), apply cache headers, and define explicit Env binding types.",
+        "vi": "Chuyển tác vụ hậu xử lý vào ctx.waitUntil(), áp dụng caching header và sinh binding type rõ ràng."
+      },
+      "kind": "output"
+    }
+  ],
+  "beforeAfter": {
+    "prompt": {
+      "en": "Return HTTP 200 JSON immediately on webhook receipt while logging the event into Cloudflare D1.",
+      "vi": "Trả về JSON 200 ngay khi nhận webhook và đồng thời ghi log sự kiện vào Cloudflare D1."
+    },
+    "before": "let lastEventId = '';\nexport default {\n  async fetch(req: Request, env: Env) {\n    const payload = await req.json();\n    lastEventId = payload.id;\n    await env.DB.prepare('INSERT INTO logs (id) VALUES (?)').bind(lastEventId).run();\n    return Response.json({ ok: true });\n  }\n};",
+    "after": "export default {\n  async fetch(req: Request, env: Env, ctx: ExecutionContext) {\n    const payload = await req.json<{ id: string }>();\n    ctx.waitUntil(\n      env.DB.prepare('INSERT INTO logs (id) VALUES (?)')\n        .bind(payload.id)\n        .run()\n    );\n    return Response.json({ ok: true });\n  }\n} satisfies ExportedHandler<Env>;",
+    "keyDifference": {
+      "en": "Removes mutable global state that leaks across requests inside the same isolate, and uses ctx.waitUntil() to respond immediately while safely completing the D1 write.",
+      "vi": "Loại bỏ biến mutable toàn cục dễ rò rỉ giữa các request cùng isolate, dùng ctx.waitUntil() để phản hồi ngay lập tức mà vẫn bảo toàn tác vụ ghi DB."
+    }
+  },
+  "audit": {
+    "riskLevel": "safe",
+    "riskLabel": {
+      "en": "Read-only Knowledge",
+      "vi": "Read-only Knowledge"
+    },
+    "permissions": {
+      "en": ["Read Worker files and wrangler.toml/wrangler.jsonc config"],
+      "vi": ["Đọc file Worker và cấu hình wrangler.toml/wrangler.jsonc"]
+    },
+    "requiresCli": [],
+    "notes": {
+      "en": "Provides code patterns and configuration guidance for Cloudflare Workers only. Never deploys automatically to your Cloudflare account.",
+      "vi": "Chỉ đưa ra mẫu code và cấu hình chuẩn cho Cloudflare Workers. Không tự động deploy lên tài khoản Cloudflare."
+    }
+  },
+  "metrics": {
+    "metadataTokens": 68,
+    "fullTokens": 2600
+  },
+  "conflictsWith": [],
+  "supportedAgents": ["antigravity", "claude-code", "cursor", "codex", "gemini-cli"]
+}

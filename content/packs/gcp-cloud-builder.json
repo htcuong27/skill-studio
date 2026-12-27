@@ -1,0 +1,24 @@
+{
+  "id": "gcp-cloud-builder",
+  "slug": "gcp-cloud-builder",
+  "role": {
+    "en": "GCP Cloud & AI",
+    "vi": "GCP Cloud & AI"
+  },
+  "title": {
+    "en": "GCP Cloud Builder Pack",
+    "vi": "GCP Cloud Builder Pack"
+  },
+  "description": {
+    "en": "Built for teams shipping AI and data apps on Google Cloud: Cloud Run containers, safe gcloud workflows, cost-aware BigQuery SQL, and Gemini API integration.",
+    "vi": "Dành cho team triển khai ứng dụng AI và dữ liệu trên Google Cloud: đóng gói Cloud Run, quản trị gcloud an toàn, tối ưu chi phí BigQuery và tích hợp Gemini API."
+  },
+  "accentColor": "amber",
+  "skillIds": [
+    "cloud-run-basics",
+    "gcloud",
+    "bigquery-basics",
+    "gemini-api"
+  ],
+  "recommendedScope": "project"
+}
